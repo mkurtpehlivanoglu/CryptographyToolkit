@@ -105,11 +105,8 @@ Cipher = 33D7FBDAD65081BCA6307C8EF9FCD7C2573D6E55F230C06D882FADE5B01062DB
 Tag = 43206E02D43443600BE2C1FB1EE65BD9
 
 
-
-
-
-
 ## Notlar
 
 - Test vektorleri hex olarak girilebilir (bosluklar otomatik temizlenir).
 - Dogrulama icin `ciphertext(hex)` ve `tag(hex)` degerlerini esas alin.
+- Kullanılan ai toollar: Gemini, Claude
