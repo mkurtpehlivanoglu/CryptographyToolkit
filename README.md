@@ -1,6 +1,6 @@
 Grup-B: Grup-1, Grup-5, Grup-7, Grup-8
 
-# Kripto Workflow Builder (PHOTON-Beetle)
+#PHOTON-Beetle Authenticated Encryption
 
 Drag-and-drop tabanli bir arayuz ile PHOTON-Beetle AEAD akisini test etmenizi saglayan bir prototiptir.
 
