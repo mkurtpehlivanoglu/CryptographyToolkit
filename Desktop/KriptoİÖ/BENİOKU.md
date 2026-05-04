@@ -46,13 +46,13 @@ Son yapılan güncellemeler ile sisteme Xoodyak algoritmasının tüm yetenekler
 - **Görüntüleme:** Sonuçlar hem HEX hem de Base64 formatında incelenebilir.
 
 ### 3. Grain-128AEAD (Şifreleme & Deşifreleme)
--**Modlar:** Şifreleme (Encrypt) ve Deşifreleme (Decrypt) desteği sağlar.
--**Algoritma Yapısı:** Akış şifreleme (stream cipher) tabanlı hafif bir AEAD algoritmasıdır.
--**İç Durum (State):** 128-bit anahtar ve nonce kullanılarak başlatılan iç durum (LFSR + NFSR yapısı) üzerinden çalışır.
--**Dinamik Yapı:** Her byte üretiminde iç durum güncellenir, böylece güçlü rastgelelik ve güvenlik sağlanır.
--**Şifreleme Mekanizması:** Plaintext, üretilen keystream ile XOR işlemine tabi tutulur ve ciphertext elde edilir.
--**Doğrulama:** Deşifreleme sırasında Authentication Tag kontrol edilir; uyuşmazlık durumunda çıktı reddedilir.
--**Standart Uyumluluk:** AEAD yapısına uygun şekilde Ciphertext + Tag üretir.
+- **Modlar:** Şifreleme (Encrypt) ve Deşifreleme (Decrypt) desteği sağlar.
+- **Algoritma Yapısı:** Akış şifreleme (stream cipher) tabanlı hafif bir AEAD algoritmasıdır.
+- **İç Durum (State):** 128-bit anahtar ve nonce kullanılarak başlatılan iç durum (LFSR + NFSR yapısı) üzerinden çalışır.
+- **Dinamik Yapı:** Her byte üretiminde iç durum güncellenir, böylece güçlü rastgelelik ve güvenlik sağlanır.
+- **Şifreleme Mekanizması:** Plaintext, üretilen keystream ile XOR işlemine tabi tutulur ve ciphertext elde edilir.
+- **Doğrulama:** Deşifreleme sırasında Authentication Tag kontrol edilir; uyuşmazlık durumunda çıktı reddedilir.
+- **Standart Uyumluluk:** AEAD yapısına uygun şekilde Ciphertext + Tag üretir.
 
 ### 3. Akıllı Çıktı Panelleri
 - **AEAD Output:** Bağlandığı node'un moduna göre (Şifreleme/Deşifreleme) otomatik olarak şekil alan dinamik bir çıktı paneli.
