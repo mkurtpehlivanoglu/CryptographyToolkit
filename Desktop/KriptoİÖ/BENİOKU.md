@@ -1,7 +1,7 @@
-GRUP-8       
-GRUP-7
-GRUP-4
-GRUP-1
+GRUP-3       
+GRUP-5
+GRUP-2
+GRUP-8
 
 # KriptoFlow - Lightweight Crypto Editor
 
@@ -114,4 +114,5 @@ PT =
 AD = 
 CT = D51FD5D16177B434
 
+Daha fazla test verisi için: https://csrc.nist.gov/Projects/lightweight-cryptography/finalists
 
