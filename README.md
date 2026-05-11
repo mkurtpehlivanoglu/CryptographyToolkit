@@ -1,3 +1,4 @@
+GRUP 3 GRUP 4 GRUP 5 GRUP 7
 # KriptoFlow — Kriptografik Hash Fonksiyonları (Birleşik README)
 
 Bu belge, **KriptoFlow** projesine farklı grupların eklediği kriptografik özet (hash) fonksiyonlarının ortak dokümantasyonudur. Her grup kendi algoritma ailesini, **hiçbir kütüphane kullanmadan (özellikle `hashlib` yok) saf Python ile** sıfırdan implemente etmiştir; algoritmalar projenin **modüler plugin (Strateji Deseni)** mimarisine entegre edilmiştir.
