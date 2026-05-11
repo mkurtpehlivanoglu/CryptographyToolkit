@@ -1,0 +1,9 @@
+Mickey V2 stream key 
+Key               =123456789abcdef01234
+IV                =21436587
+Keystream         =9821e10c5ed28d32bbc3d1fb15e93a15
+
+Mickey V2 stream key 
+Key               =123477789abcdef01234
+IV                =52336587
+Keystream         =e1cd853ede88d1c065a053b32c53aa66

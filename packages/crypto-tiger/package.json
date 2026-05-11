@@ -1,0 +1,8 @@
+{
+  "name": "@toolkit/crypto-tiger",
+  "version": "0.1.0",
+  "main": "src/index.ts",
+  "scripts": {
+    "build:wasm": "powershell ./scripts/build-wasm.ps1"
+  }
+}

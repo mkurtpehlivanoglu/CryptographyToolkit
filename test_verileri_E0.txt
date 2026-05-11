@@ -1,0 +1,6 @@
+[INPUT] K_c / RAND (hex): 00112233445566778899aabbccddeeff
+[INPUT] BD_ADDR (hex): aabbccddeeff
+[INPUT] Master CLK (hex): 00000001
+[INPUT] plaintext (hex): 34383635366336633666323034353330203d202248656c6c6f20453022
+[OUTPUT] keystream (hex): 285605d74320fcde8b387f306e4c4b6f3ec5b4f2a03d2b6ef19b2b4ee0
+[OUTPUT] ciphertext (hex): 1c6e33e27543cabdbd5e4d005a79785f1ef894d0e85847029ebb6e7ec2

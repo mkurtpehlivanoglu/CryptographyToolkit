@@ -1,0 +1,13 @@
+Grain stream key 
+
+
+Key:        0123456789abcdef1234
+IV :        0123456789abcdef
+keystream:  7f362bd3f7abae203664
+
+Grain stream key 
+
+
+Key:        0123456789abcdef3334
+IV :        0123456789aacdef
+keystream:  e44bb9f0dbb770e75ac3

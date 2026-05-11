@@ -1,0 +1,107 @@
+Trivium Test Vektörleri
+=======================
+
+Algoritma:
+Trivium Stream Cipher
+
+Giriş Formatı:
+- Plaintext: 128 bit = 16 byte = 32 hex karakter
+- Key / Anahtar: 80 bit = 20 hex karakter
+- IV / Nonce: 80 bit = 20 hex karakter
+- Keystream çıktısı: 128 bit = 16 byte = 32 hex karakter
+- Ciphertext çıktısı: 128 bit = 16 byte = 32 hex karakter
+
+
+Test Vektörü 1
+--------------
+
+Plaintext(hex):
+00000000000000000000000000000000
+
+Key(hex):
+80000000000000000000
+
+IV / Nonce(hex):
+00000000000000000000
+
+Beklenen Keystream(hex):
+38EB86FF730D7A9CAF8DF13A4420540D
+
+Beklenen Ciphertext(hex):
+38EB86FF730D7A9CAF8DF13A4420540D
+
+
+Test Vektörü 2
+--------------
+
+Plaintext(hex):
+00000000000000000000000000000000
+
+Key(hex):
+00400000000000000000
+
+IV / Nonce(hex):
+00000000000000000000
+
+Beklenen Keystream(hex):
+61208D286BC1DC431171EDA5CAF79D95
+
+Beklenen Ciphertext(hex):
+61208D286BC1DC431171EDA5CAF79D95
+
+
+Test Vektörü 3
+--------------
+
+Plaintext(hex):
+00000000000000000000000000000000
+
+Key(hex):
+00002000000000000000
+
+IV / Nonce(hex):
+00000000000000000000
+
+Beklenen Keystream(hex):
+C8F9031DABF8DB03FF120D05512B5F24
+
+Beklenen Ciphertext(hex):
+C8F9031DABF8DB03FF120D05512B5F24
+
+
+Test Vektörü 4
+--------------
+
+Plaintext(hex):
+00000000000000000000000000000000
+
+Key(hex):
+00000010000000000000
+
+IV / Nonce(hex):
+00000000000000000000
+
+Beklenen Keystream(hex):
+F7E523040E86EA2C46A2BE705BFC6259
+
+Beklenen Ciphertext(hex):
+F7E523040E86EA2C46A2BE705BFC6259
+
+
+Arayüzde Manuel Test Formatı
+============================
+
+Text Input:
+00000000000000000000000000000000
+
+Key Input:
+<test vektöründeki key değeri>
+
+Nonce / IV Input:
+<test vektöründeki IV değeri>
+
+Beklenen Output:
+engine mode: typescript
+algorithm: trivium
+keystream(hex): <beklenen keystream>
+ciphertext(hex): <beklenen ciphertext>
