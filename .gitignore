@@ -1,0 +1,7 @@
+
+.claude/settings.local.json
+
+__pycache__/
+*.py[cod]
+*$py.class
+node_modules/
