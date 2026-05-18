@@ -1,0 +1,78 @@
+Purpose of this document
+------------------------
+This document lists the steps needed to make a project release.
+
+
+Before the release
+------------------
+- if necessary, update the TODO file
+- if it is enabled, disable the "import cgitb" line in mkroesti.cgi
+- update the ChangeLog file (should have been done continuously, anyway)
+- update the "Release notes" section in the README file with a collection of
+  the most important entries from the ChangeLog file and/or the git log
+- change the release date in the following files:
+  - MANUAL
+  - Roadmap
+- make sure that the version number is up to date in the following files
+  (it should have been bumped already after the last release was made):
+  - README
+  - MANUAL
+  - setup.py
+  - mkroesti/__init__.py
+- make sure that the copyright year is up to date in the following files:
+  - *.py
+- run automated tests, both for Python 2.6 and Python 3, either in the IDE or
+  on the command line, by issuing the following commands:
+    cd <projectdir>
+    for VER in 2.6 3.1; do
+      PYTHON_BIN=/Library/Frameworks/Python.framework/Versions/$VER/bin/python$VER
+      $PYTHON_BIN ./setup.py test
+      cd src/scripts
+      PYTHONPATH=../packages ./mkroesti-test --python-bin $PYTHON_BIN
+      cd ../..
+    done
+- make the source distribution tar ball by issuing the following commands (check
+  the command's output for suspicious warnings, although you can ignore warnings
+  about missing README, .DS_Store and *.pyc files):
+    cd <projectdir>
+    ./setup.py sdist
+- take the source distribution tar ball to another system, install it on that
+  system, perform unit and end-to-end tests, and finally try to run mkroesti:
+    cd ~
+    tar xfvzo mkroesti-x.y.tar.gz
+    cd mkroesti-x.y
+    for VER in 2.6 3.0; do
+      PYTHON_BIN=/usr/bin/python$VER
+      $PYTHON_BIN setup.py install --home=$HOME/mkroesti-test
+      $PYTHON_BIN setup.py test
+      cd src/scripts
+      PYTHONPATH=../packages ./mkroesti-test --python-bin $PYTHON_BIN
+      cd ../..
+      PYTHONPATH=$HOME/mkroesti-test/lib/python $PYTHON_BIN $HOME/mkroesti-test/bin/mkroesti -ba all foo
+      rm -r $HOME/mkroesti-test
+    done
+- commit final changes (check with "git status" that nothing was forgotten)
+
+
+Make the release
+----------------
+- tag and sign the release
+  cd <projectdir>
+  git tag -s -m "tagging release x.y" x.y <commit hash>
+- update the blessed repository
+  cd <projectdir>
+  git push
+- make source distribution tar ball available on the project website
+- add the new version number to the bug tracker so that issues can be reported
+  once the release has been made public
+- update the website to announce the new release
+
+
+After the release
+-----------------
+- cleanup
+  cd <projectdir>
+  rm MANIFEST
+  rm -r dist
+- bump the version number to the next planned release; check above under
+  "Before the release" which files are affected

@@ -1,0 +1,15 @@
+.claude/settings.local.json
+.gemini/
+__pycache__/
+*.pyc
+venv/
+.venv/
+.tempmediaStorage/
+dist/
+node_modules/
+*.webp
+*.mp4
+*.png
+!frontend/public/*.svg
+!frontend/public/*.png
+!.system_generated/click_feedback/click_feedback_1779071948685.png

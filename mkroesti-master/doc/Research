@@ -1,0 +1,249 @@
+Purpose of this document
+------------------------
+This document contains notes about ongoing research.
+
+
+Research on hash algorithm sources
+----------------------------------
+- The module "m2crypto" (MeTooCrypto) [1]
+  - Debian package "python-m2crypto"
+  - the module is a wrapper for OpenSSL
+  - more investigation is needed
+- The module "mcrypt" [2]; manually built package "python-mcrypt"; is a wrapper for the mcrypt library
+  - how to get the python module
+    - download
+    - unpack tar ball
+    - install dependencies (python-dev, libmcrypt-dev)
+    - ./setup.py build
+    - ./setup.py install
+  - what does the library/python module provide?
+- crypt-apr1 (MD5-based crypt, Apache variant)
+  - details can be found here [3]; the page mentions that OpenSSL knows the algorithm, therefore it might be useful to try and use a Python wrapper for OpenSSL to get at the algorithm
+  - In the meantime I have implemented my own wrapper around libaprutil, see [4]
+
+[1] http://chandlerproject.org/Projects/MeTooCrypto
+[2] http://labix.org/python-mcrypt
+[3] http://httpd.apache.org/docs/trunk/misc/password_encryptions.html
+[4] http://www.herzbube.ch/python-aprmd5
+
+
+Research on how mkroesti handles its input
+------------------------------------------
+mkroesti gets its input in one of the following ways:
+1) Reading from a file (file mode)
+2) Reading from the command line (batch mode)
+3) Reading from stdin, when stdin is not a tty
+4) Reading from stdin, when stdin is a tty *and* echo mode is on
+5) Reading from stdin, when stdin is a tty *and* echo mode is off
+
+As a short summary, this table shows which functions are used in the different
+modes:
+
+---------------------------------------------------------------------------------------------------------
+                                               Python 3                           Python 2.6
+                                       input data     input method                input method
+---------------------------------------------------------------------------------------------------------
+1) File mode                           bytes          open() + file.read()        open() + file.read()
+2) Batch mode                          str            sys.argv                    sys.argv
+3) stdin mode, not a tty               bytes          sys.stdin.buffer.read()     sys.stdin.read()
+4) stdin mode, tty + echo mode on      str            input()                     raw_input()
+5) stdin mode, tty + echo mode off     str            getpass.getpass()           getpass.getpass()
+---------------------------------------------------------------------------------------------------------
+
+In Python 2.6 there is no difference between binary and string data. This is one
+of the major issues that was fixed in Python 3. The official documentation for
+Python 2.6.1 says, in "The Python Language Reference", document "Data model",
+section "The standard type hierarchy", entry about sequences/strings:
+
+     "The string data type is also used to represent arrays of bytes, e.g., to hold data read from a file."
+
+
+About each of the functions:
+- For case 1, the file object is created using the built-in function open(),
+  using binary mode. Data is then read from the file object using the function
+  read(); both for Python 3 and Python 2.6.1, the built-in type "file" as well
+  as the type's function read() are documented in "The Python Standard Library",
+  document "Built-in Types", section "File Objects"
+- For case 3, the file object sys.stdin already exists and is read a) for
+  Python 3 by using its underlying binary buffer (as recommended by the Python 3
+  docs for sys.stdin), and b) for Python 2.6 by directly using the file object
+  (in Python 2.6 the sys.stdin has no underlying binary buffer). For both
+  versions of Python, the effect is the same as when reading binary data in
+  case 1.
+- raw_input() (case 4, Python 2.6): The function documentation says that the
+  function "reads a line from input [and] converts it to a string". The
+  documentation does not specify, however, what exactly that conversion is
+  doing; in an experiment I found that when I am entering a single character as
+  a two-byte UTF-8 character, the string returned by raw_input() has length 2
+  (measured using the len() built-in function), which seems to indicate that
+  the user input is indeed, as the function name implies, stored inside the
+  string raw and uninterpreted. If the input had been interpreted as UTF-8,
+  len() would have reported length 1 (this was also shown by experiment).
+- getpass.getpass() (case 5): How exactly that method reads and interprets the
+  user input is not specified in the module's documentation
+  - Python 3: An experiment shows that the result is stored in an object of
+    type str. Lacking the ability to programmatically specify an encoding, the
+    function must obviously use an encoding that somehow the Python interpreter
+    provides. An experiment confirms that the encoding is based on the locale:
+    setting different values for LANG yields different results, and unsetting
+    LANG even produces an error for an input such as "ä" (because, lacking a
+    locale, Python tries to interpret the input using the default ASCII
+    encoding)
+  - Python 2.6: The same experiment as with raw_input() also yields a 2-byte
+    string, indicating that the function stores the user input inside the
+    string raw and uninterpreted 
+- sys.argv: The only mention I found in the Python documentation about how
+  exactly the strings in sys.argv are generated, was the following paragraph
+  in the "What's New in Python 3.0" document of the Python 3 documentation:
+
+     "Some system APIs like os.environ and sys.argv can also present problems
+      when the bytes made available by the system is not interpretable using
+      the default encoding. Setting the LANG variable and rerunning the
+      program is probably the best approach."
+
+  - Python 3: An experiment shows that, with LANG=de_CH.UTF-8, the following
+    input gives Python 3 a headache: it immediately aborts with this error:
+    "Could not convert argument <x> to string".
+        PYTHONPATH=../packages /Library/Frameworks/Python.framework/Versions/3.0/bin/python mkroesti -a md5 -b $(cat ~/winlatin1.txt)  
+    However, with LANG=de_CH.ISO8859-1, there was no such error. It appears that
+    Python 3 tries to interpret the command line arguments so that it can
+    convert them to string to store them in sys.argv. It fails if any argument
+    cannot be converted using the locale-based encoding (in the above example,
+    I am providing an ISO8859-1 input, but the locale-based encoding is UTF-8
+    due to the LANG variable). If no locale is available (e.g. LANG is unset),
+    Python 3 seems to guess the encoding of the command line argument: In another
+    experiment with undefined LANG, Python 3 correctly detects, for instance, an
+    ISO8859-1 encoded argument, but fails to detect an UTF-16 encoded argument.
+  - Python 2.6: In an experiment I was able to confirm that the arguments are
+    stored in the sys.argv strings raw and uninterpreted. The experiment works
+    like this: The two following command line invocations result in two
+    different md5 hashes, which is the expected outcome since the input files
+    contain the same text, but in different encodings (i.e. different byte
+    streams):
+        PYTHONPATH=../packages /sw/bin/python2.5 mkroesti -a md5 -b $(cat ~/winlatin1.txt)  
+        PYTHONPATH=../packages /sw/bin/python2.5 mkroesti -a md5 -b $(cat ~/utf8.txt)  
+
+Conclusions:
+- Input coming from a file is read as a byte stream, due to the file mode
+  specified to the built-in function open(). This is true both for Python 3 and
+  Python 2.6.
+- Experiments seem to indicate that for both Python 3 and Python 2.6, input
+  coming from the keyboard is read by all the functions involved in a
+  faithful manner. In Python 3, the input is interpreted in some cases (sys.argv
+  and interactive input, both with and without echo mode) and therefore
+  dependent on the locale detected by the interpreter (***NOT*** on the default
+  encoding returned by sys.getdefaultencoding()). In Python 2.6, keyboard input
+  never seems to be interpreted, but stored in its raw byte stream form. Of
+  course, how exactly that byte stream looks always depends on the user's input
+  scheme, i.e. the encoding that is produced by her typing on the keyboard.
+- For Python 3, it is clearly necessary that the user be able to specify the
+  encoding of the input, in case the locale-based encoding chosen by the
+  interpreter is the wrong one. This necessity exists mostly for input read as
+  binary data, because some of mkroesti's algorithms (e.g. crypt-des) require
+  string input, which means that the byte stream, i.e. the file's content, needs
+  to be converted and therefore interpreted with a certain encoding.
+- For Python 2.6, specification of input encoding is not strictly necessary for
+  the bare operation of the program. However, without information on the
+  encoding the program might produce the wrong result, which is clearly
+  undesirable. If possible, specification of input encoding should therefore
+  be possible for Python 2.6 as well.
+
+
+Research on how to make a Debian package
+----------------------------------------
+Documents
+- Debian's Python policy: /usr/share/doc/python/python-policy.txt.gz
+
+Excerpts from the Python policy document:
+- /usr/bin/python refers to the default version of Python installed on the system
+- /usr/bin/python<X>.<Y> refers to a specific version of Python
+- some modules of the upstream Python distribution are factored out of the main
+  Python package into separate packages; this happens when the module depends on
+  another package that is not *required* by the Python package itself 
+- scripts that refer to the interpreter should not use /usr/bin/env because the
+  script package might use an unexpected Python interpreter (e.g. from an
+  incomplete local/manual installation of Python)
+- public modules should be packaged using a name of "python-<foo>" 
+
+TODO for Debian'ifyng:
+- change /usr/bin/env to /usr/bin/python
+- name the Debian package "python-mkroesti"
+- write a "control file"; don't know yet what that is, but inside that file
+  I can specify the version of Python that the module runs with (see chapter 2.3
+  in the Python policy document)
+- 
+
+
+Research on encoding chosen for sys.stdout
+------------------------------------------
+The problem: In mkroesti.cgi under Python 3 when I say
+  print('<p>foo-äöü-αβγ-⅓⅙⅞</p>')
+I get the following error:
+
+Error type
+    UnicodeEncodeError
+Error details
+    'ascii' codec can't encode character '\xe4' in position 3: ordinal not in range(128) 
+
+The reason for this becomes obvious when we look at the result for the next
+statement:
+  print("stdout encoding = %s" % sys.stdout.encoding)
+
+Depending on the system:
+- "US-ASCII" on my Mac OS X 10.5 box
+- "ANSI_X3.4-1968" on my Debian lenny box
+- "UTF-8" when run from the command line
+
+This problem seems to be well-known in the Python community, but I had an
+incredibly hard time finding a solution that works for me. This is what I tried:
+
+
+1) Replace sys.stdout at the very beginning of the script, before any other
+output is written. This solution comes from [1]. The solution does not work,
+I get an "Internal server error" from the web server as soon as the first
+print() statement is encountered. The log file contains the following error
+message:
+  AttributeError: 'str' object has no attribute 'decode'
+
+sys.stdout = codecs.getwriter('utf-8')(sys.stdout)
+print('Content-Type: text/html;charset=utf-8')
+
+
+2) Similar to 1: Replace sys.stdout at the very beginning of the script, before
+any other output is written. This solution comes from [2]. The solution works.
+
+sys.stdout = codecs.getwriter('utf-8')(sys.stdout.buffer)
+[...]
+print('<p>foo-äöü-αβγ-⅓⅙⅞</p>')
+[...]
+
+
+3) Write individual encoded strings to sys.stdout.buffer. This solution comes
+from [3]. The solution works, but is not elegant because one must know exactly
+when a string is not ASCII. In addition, if this is mixed with regular output
+to sys.stdout, sys.stdout.flush() must be called to ensure that the output to
+the buffer is correctly sequenced. In one test without flush() I was able to
+crash the web server.
+
+sys.stdout.flush()
+sys.stdout.buffer.write('<p>foo-äöü-αβγ-⅓⅙⅞</p>'.encode('utf-8'))
+
+
+4) Similar to 3: Write to the raw buffer sys.stdout.buffer.raw. This solution
+comes from [4]. The solution is a bit unwieldy, and it also requires
+sys.stdout.flush() if mixed with regular output to sys.stdout. The best part
+about the post in [4] though (if the poster can be believed) is the following
+statement:
+  In a CGI application, you shouldn't be using sys.stdin or print().
+  Instead, you should be using sys.stdin.buffer (or sys.stdin.buffer.raw),
+  and sys.stdout.buffer.raw. A CGI script essentially does binary IO;
+
+sys.stdout.flush()
+out = sys.stdout.buffer.raw
+out.write('<p>foo-äöü-αβγ-⅓⅙⅞</p>'.encode("utf-8"))
+
+
+[1] http://drj11.wordpress.com/2007/05/14/python-how-is-sysstdoutencoding-chosen/
+[2] http://stackoverflow.com/questions/984014/python-3-is-using-sys-stdout-buffer-write-good-style
+[3] http://bugs.python.org/issue6852
+[4] http://mail.python.org/pipermail/python-dev/2009-April/088727.html

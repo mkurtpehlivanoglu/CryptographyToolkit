@@ -1,0 +1,92 @@
+Purpose of this document
+------------------------
+This document contains design notes and decisions for mkroesti.
+
+
+Design notes
+------------
+* Algorithms
+  * Attributes
+    * name
+    * provider
+  * Operations
+    * get name
+    * get provider
+    * need hash input of type str or bytes
+    * hash a given input and return the result as a string; the string's form depends on what is usually expected from the algorithm (e.g. hex digest, signed number, prefixed hash, etc.)
+  * Instances
+    * are created by mkroesti.factory.AlgorithmFactory, which delegates creation to the appropriate provider
+    * must implement mkroesti.algorithm.AlgorithmInterface
+
+* Providers
+  * Attributes
+    * names of provided algorithms; names must be unique, i.e. a single provider can provide only uniquely named algorithms
+    * names of provided aliases; names must be unique, i.e. a single provider can provide only uniquely named aliases
+    * mapping of algorithm names and descriptions of implementation sources of these algorithms
+    * mapping of algorithm names and aliases that the algorithm names belong to
+  * Operations
+    * get names of provided algorithms
+    * is an algorithm with a given name provided?
+    * is an algorithm with a given name available?
+    * return string description of the implementation source for an algorithm with a given name (e.g. "Python Standard Library module hashlib")
+    * create and return algorithm object for a given algorithm name
+    * get names of provided aliases
+    * is an alias with a given name provided?
+    * is an alias with a given name available?
+    * get names of available algorithms that a given alias resolves to
+  * Instances
+    * are created by a module-level function getProviders(); each provider class should be instantiated exactly once
+    * must implement mkroesti.provider.ProviderInterface
+    * must be registered with mkroesti.registry.ProviderRegistry; this is done automatically in mkroesti.main.py when the getProviders() function is called; may also be accomplished by calling one of the convenience functions registerProvider() and registerProviders() in mkroesti.__init__.py
+
+* Registry
+  * Attributes
+    * list of providers
+  * Operations
+    * register provider
+    * does an algorithm with a given name exist?
+    * is an algorithm with a given name available?
+    * return the providers that the algorithm with a given name is available from
+    * does an alias with a given name exist?
+    * is an alias with a given name available?
+    * return the names of algorithms that a given alias resolves to
+  * Instances
+    * there is exactly one instance
+    * implements the Singleton design pattern
+
+* Factory
+  * Attributes
+    * should all available algorithm objects be created for a given algorithm name, or only one?
+  * Operations
+    * create and return list of algorithm objects for a given alias or algorithm name
+  * Instances
+    * there is exactly one instance
+    * implements the Singleton design pattern
+  * Handling of aliases
+    * when a create request comes in, it must first be established whether the given name is an alias or an algorithm name
+    * to this end, the factory assumes that the name is an alias and tries to resolve the alias using mkroesti.registry.ProviderRegistry
+    * if resolution is successful, create requests are spawned in a recursive manner for each of the names obtained by alias resolution
+    * if resolution is not successful, the create request proceeds as normal
+
+
+Design decisions
+----------------
+Encodings
+- Currently --codec is ignored if input data is read in binary form and given
+  to an algorithm in binary form, i.e. if no conversion is required. This may
+  not make sense to everybody, but I have decided to keep it that way because
+  it keeps usage more simple, and I believe that it is not the job of mkroesti
+  to recode text files - which would be the only conceivable use case of **NOT**
+  ignoring --codec in the binary->binary case (it makes no sense to interpret
+  **REAL** binary files).
+- The --codec argument is ignored as well if input data is read in string form
+  and given to an algorithm in string form. This probably makes not sense to
+  everybody, either - from a technical point of view, though, there is no way
+  how this behaviour could be changed. Because regardless of how many
+  re-interpretations we make, the input data always ends up in a string in
+  Unicode format, and is given to the algorithm as such.
+- Finally, the --codec argument is ignored under Python 2.6 because there is no
+  necessity for it under Python 2.6: Input data is always stored in a string
+  object in raw, uninterpreted form, and that string object is then passed to
+  algorithms without any conversion. Again, if recoding is required, this is not
+  the job of mkroesti, a pre-processing tool should be used for that purpose.

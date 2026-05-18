@@ -1,0 +1,20 @@
+#Fri Oct 30 00:10:23 CET 2009
+eclipse.preferences.version=1
+encoding//src/packages/mkroesti/__init__.py=utf-8
+encoding//src/packages/mkroesti/algorithm.py=utf-8
+encoding//src/packages/mkroesti/errorhandling.py=utf-8
+encoding//src/packages/mkroesti/factory.py=utf-8
+encoding//src/packages/mkroesti/main.py=utf-8
+encoding//src/packages/mkroesti/names.py=utf-8
+encoding//src/packages/mkroesti/provider.py=utf-8
+encoding//src/packages/mkroesti/registry.py=utf-8
+encoding//src/packages/tests/__init__.py=utf-8
+encoding//src/packages/tests/helpers.py=utf-8
+encoding//src/packages/tests/stubs.py=utf-8
+encoding//src/packages/tests/test_algorithm.py=utf-8
+encoding//src/packages/tests/test_factory.py=utf-8
+encoding//src/packages/tests/test_main.py=utf-8
+encoding//src/packages/tests/test_provider.py=utf-8
+encoding//src/packages/tests/test_registry.py=utf-8
+encoding//src/web/mkroesti.cgi=utf-8
+encoding/setup.py=utf-8
