@@ -343,11 +343,3 @@ graph TD
 
 ---
 
-### 📸 Premium KriptoFlow Arayüz Görünümü
-
-Geliştirdiğimiz yeni premium düğüm tasarımlarını, daraltılmış ve genişletilmiş hallerini, teknik bilgi pencerelerini ve yeni sidebar düzenini gösteren ekran görüntümüz:
-
-![Premium KriptoFlow Arayüzü](frontend/public/premium_ux.png)
-
-*(Görselde minimize durumdaki **TinyJAMBU** (🎺), tam ekran modundaki **Romulus-N** (🏛️), help-panel açık durumdaki **ChaCha20** (⚡) ve sol tarafta güncellenmiş yeni profesyonel listemiz gösterilmektedir.)*
-
